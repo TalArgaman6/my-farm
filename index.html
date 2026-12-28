@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NIR&amp;Co | Horse boarding, riding lessons, tack and horses for sale</title>
+<title>NIR&amp;Co | Horse boarding, riding lessons and tack shop</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -11,19 +11,19 @@
 <meta name="theme-color" content="#f2f6f3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NIR&amp;Co">
-<meta property="og:title" content="NIR&amp;Co | Horse boarding, riding lessons, tack and horses for sale">
-<meta property="og:description" content="A horse ranch with boarding, riding lessons, a tack and riding clothes shop, and horses for sale.">
+<meta property="og:title" content="NIR&amp;Co | Horse boarding, riding lessons and tack shop">
+<meta property="og:description" content="A horse ranch with boarding, riding lessons, and a tack and riding clothes shop.">
 <meta property="og:url" content="https://talargaman6.github.io/my-farm/">
 <meta property="og:image" content="https://talargaman6.github.io/my-farm/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A black ink sketch of a horse standing inside a dotted frame">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NIR&amp;Co | Horse boarding, riding lessons, tack and horses for sale">
-<meta name="twitter:description" content="A horse ranch with boarding, riding lessons, a tack and riding clothes shop, and horses for sale.">
+<meta name="twitter:title" content="NIR&amp;Co | Horse boarding, riding lessons and tack shop">
+<meta name="twitter:description" content="A horse ranch with boarding, riding lessons, and a tack and riding clothes shop.">
 <meta name="twitter:image" content="https://talargaman6.github.io/my-farm/og-image.jpg">
-<meta name="description" content="A horse ranch with boarding, riding lessons, a tack and riding clothes shop, and horses for sale.">
-<meta name="claude:search" content="Website for NIR&amp;Co, a horse ranch with boarding, riding lessons, a tack and riding clothes shop, and horses for sale. A soft green and cream page with serif type. The top of the page is a field of 3D grass on rolling hills, where the pointer leaves hoof prints. It also has a ranch map that draws itself, a coiled-rope emblem of a jumping horse and rider, a looping video of the horse for sale, and a small black horse beside the logo that runs as you scroll.">
+<meta name="description" content="A horse ranch with boarding, riding lessons, and a tack and riding clothes shop.">
+<meta name="claude:search" content="Website for NIR&amp;Co, a horse ranch with boarding, riding lessons, and a tack and riding clothes shop. A soft green and cream page with serif type. The top of the page is a field of 3D grass on rolling hills, where the pointer leaves hoof prints. It also has a ranch map that draws itself, a coiled-rope emblem of a jumping horse and rider, and a small black horse beside the logo that runs as you scroll.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300;400;500;600&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Marcellus&family=Italiana&family=Cormorant+SC:wght@500;600;700&display=swap">
@@ -351,7 +351,7 @@ dialog.certdlg::backdrop{background:rgba(18,77,47,.5);backdrop-filter:blur(3px)}
 .ranch-head h2{font-size:clamp(2.4rem,4.4vw,4rem)}
 .ranch-head p{margin:16px auto 0;max-width:34rem;color:var(--ink-2);font-size:19px}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px}
-.col{border:1px solid var(--brass);padding:9px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.col{border:1px solid var(--brass);padding:9px;background:none}
 .col-in{background:transparent;padding:34px 30px 24px;height:100%}
 .col h3{font-size:clamp(1.9rem,2.6vw,2.4rem);scroll-margin-top:calc(var(--hdr) + env(safe-area-inset-top,0px) + 24px)}
 .lead{margin-top:14px;color:var(--ink-2)}
@@ -665,6 +665,20 @@ html[data-tf="rl-cormorantsc"] :is(.col h3,.cabin-list h3,.market h3){font-size:
 .foot .brand i{font-size:7.5px;margin-top:4px}
 @media (max-width:1000px){.foot .wrap{align-items:flex-start}}
 @media (max-width:600px){.foot .brand b{font-size:16px}.foot .brand i{font-size:6.5px;margin-top:3px}}
+
+/* the horses-for-sale section is switched off for now: remove the hidden attribute from <section id="horses"> to bring it back */
+section.sale[hidden]{display:none!important}
+
+/* the cabin section is white, and so is the frame round its drawing */
+.cabin{background:#ffffff}
+.cabin .cabin-art{background:#ffffff}
+
+/* the hero is white */
+.intro{background:#ffffff}
+
+/* the rope cursor: it replaces the pointer over the call-to-action buttons only */
+.rope-cursor{position:fixed;left:0;top:0;z-index:10000;pointer-events:none;opacity:0;transition:opacity .12s;will-change:transform;filter:drop-shadow(1px 2px 2px rgba(30,22,10,.42))}
+html.rope-cur .btn,html.rope-cur a.pill{cursor:none}
 </style>
 </head>
 <body>
@@ -680,7 +694,6 @@ html[data-tf="rl-cormorantsc"] :is(.col h3,.cabin-list h3,.market h3){font-size:
     </nav>
     <a class="brand" href="#top" aria-label="NIR&amp;Co, back to top"><div class="runner" id="runner" aria-hidden="true"></div><span><b>NIR&amp;Co</b><i>Ranch</i></span></a>
     <nav class="nav r" aria-label="More">
-      <a href="#horses">For sale</a>
       <a href="#map">Map</a>
       <a class="pill" href="#visit">Book a visit</a>
     </nav>
@@ -696,7 +709,7 @@ html[data-tf="rl-cormorantsc"] :is(.col h3,.cabin-list h3,.market h3){font-size:
   <div class="wrap">
     <span class="kicker">A horse ranch</span>
     <h1>A life <em>with</em> horses</h1>
-    <div class="cta"><a class="btn" href="#visit">Book a visit</a><a class="btn ghost" href="#horses">Horses for sale</a></div>
+    <div class="cta"><a class="btn" href="#visit">Book a visit</a></div>
   </div>
 </section>
 
@@ -762,7 +775,7 @@ html[data-tf="rl-cormorantsc"] :is(.col h3,.cabin-list h3,.market h3){font-size:
   </div>
 </section>
 
-<section class="sale" id="horses">
+<section class="sale" id="horses" hidden>
   <div class="wrap sale-grid">
     <div class="sale-info">
       
@@ -1577,7 +1590,9 @@ function initGrassGL(cv) {
   function U(p, n) { return gl.getUniformLocation(p, n); }
   var uB = { fog: U(pB, 'uFog'), vp: U(pB, 'uVP'), cam: U(pB, 'uCam'), time: U(pB, 'uTime'), sun: U(pB, 'uSun'), px: U(pB, 'uPx'), m: U(pB, 'uM'), f: U(pB, 'uF'), f2: U(pB, 'uF2'), g: U(pB, 'uG'), hills: U(pB, 'uHills') };
   var uT = { fog: U(pT, 'uFog'), vp: U(pT, 'uVP'), cam: U(pT, 'uCam'), sun: U(pT, 'uSun'), hills: U(pT, 'uHills') };
-  var fogC = (function () {      /* the haze is the page's own background colour */
+  var fogC = (function () {      /* the haze is the hero's own background colour (the page colour if the hero has none) */
+    var m = (getComputedStyle(sec).backgroundColor || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
+    if (m && (m[4] === undefined || parseFloat(m[4]) > 0.5)) return [m[1] / 255, m[2] / 255, m[3] / 255];
     var v = (getComputedStyle(document.documentElement).getPropertyValue('--paper') || '').trim().replace('#', '');
     if (v.length === 3) v = v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
     return /^[0-9a-fA-F]{6}$/.test(v) ? [parseInt(v.slice(0, 2), 16) / 255, parseInt(v.slice(2, 4), 16) / 255, parseInt(v.slice(4, 6), 16) / 255] : [1, 1, 1];
@@ -1919,7 +1934,7 @@ function initMap() {
   var Z = {
     boarding: [1, 'The cabins', 'Private cabins for boarders, each with its own door, window and feed bucket.', '#cabin', 'See a cabin'],
     turnout: [2, 'Turnout paddocks', 'Grass paddocks where the horses go out every day.', '#boarding', 'About boarding'],
-    sale: [3, 'Horses for sale', 'Meet the horses in their paddock, by appointment.', '#horses', 'See the horses'],
+    sale: [3, 'Horses for sale', 'Meet the horses in their paddock, by appointment.', '', ''],
     lessons: [4, 'Arena and round pen', 'Lessons, schooling and jumping on sand.', '#lessons', 'About lessons'],
     tack: [5, 'Tack shop', 'Saddles, boots and riding clothes, fitted on site.', '#tack', 'Visit the shop'],
     market: [6, 'Marketplace barn', 'Owners’ saddles, rugs and trailers, with an auction ring.', '', ''],
@@ -2113,7 +2128,7 @@ function initPrints() {
   window.addEventListener('scroll', schedule, { passive: true });
 }
 
-if (!window.THREE) { initViewer(); initRide(); lazyLattice(); initStitch(); initCabin(); initMap(); initMapDraw(); try { initRanchShadow(); } catch (e) { console.error(e); } try { initRunner(); } catch (e) { console.error(e); } try { initMeadow(); } catch (e) { console.error(e); } return; }
+if (!window.THREE) { initViewer(); initRide(); lazyLattice(); initStitch(); initCabin(); initMap(); initMapDraw(); try { initRanchShadow(); } catch (e) { console.error(e); } try { initRunner(); } catch (e) { console.error(e); } try { initRopeCursor(); } catch (e) { console.error(e); } try { initMeadow(); } catch (e) { console.error(e); } return; }
 var THREE = window.THREE;
 
 /* ======================= helpers ======================= */
@@ -2662,7 +2677,7 @@ function initRanchShadow() {
   sec.insertBefore(cv, sec.firstChild);
   var VS = 'attribute vec2 aP; varying vec2 vUv; void main() { vUv = vec2(aP.x * 0.5 + 0.5, 0.5 - aP.y * 0.5); gl_Position = vec4(aP, 0.0, 1.0); }';
   var FS = [
-    'precision highp float; varying vec2 vUv; uniform sampler2D uMask; uniform vec2 uRes; uniform vec2 uMouse; uniform float uTime; uniform float uEnergy; uniform float uThird; uniform float uShiftB; uniform float uThirdB;',
+    'precision highp float; varying vec2 vUv; uniform sampler2D uMask; uniform vec2 uRes; uniform vec2 uMouse; uniform float uTime; uniform float uEnergy; uniform float uThird; uniform float uShiftB; uniform vec3 uBots;',
     'float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
     'float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }',
     'float horse(vec2 p, vec2 c, float ww, float hh, vec2 disp, float r, float flip) {',
@@ -2674,9 +2689,9 @@ function initRanchShadow() {
     'void main() {',
     '  float asp = uRes.x / uRes.y; vec2 p = vec2((vUv.x - 0.5) * asp, vUv.y - 0.5); vec2 M = vec2((uMouse.x - 0.5) * asp, uMouse.y - 0.5);',
     '  float hh = min(0.44, 0.72 * asp); float ww = hh * %RATIOVAL%;',                                        /* about half the section tall, less on a narrow screen */
-    '  vec2 cA = vec2(0.5 * asp - 0.5 * ww - 0.012 * asp, 0.5 - 0.5 * hh + 0.035 * hh);',                       /* fixed: the bottom-right corner, facing left */
-    '  vec2 cC = vec2(0.5 * asp - 0.5 * ww - 0.012 * asp, uThirdB > -5.0 ? uThirdB - 0.44 * hh : -0.5 + 0.5 * hh + 0.008);',                              /* phones only: the top-right corner, facing left */
-    '  vec2 cB = vec2(-0.5 * asp + 0.5 * ww + 0.012 * asp, uShiftB);',                                              /* fixed: the left edge, halfway down the section, facing right */
+    '  vec2 cA = vec2(0.5 * asp - 0.5 * ww - 0.012 * asp, uBots.z > -5.0 ? uBots.z - 0.44 * hh : 0.5 - 0.5 * hh + 0.035 * hh);',   /* the bottom-right corner, facing left (on phones: standing on the bottom border of the Tack shop card) */
+    '  vec2 cC = vec2(0.5 * asp - 0.5 * ww - 0.012 * asp, uBots.x > -5.0 ? uBots.x - 0.44 * hh : -0.5 + 0.5 * hh + 0.008);',   /* phones only: on the right, facing left, standing on the bottom border of the Boarding card */
+    '  vec2 cB = vec2(-0.5 * asp + 0.5 * ww + 0.012 * asp, uBots.y > -5.0 ? uBots.y - 0.44 * hh : uShiftB);',          /* the left edge, facing right (on phones: standing on the bottom border of the Riding lessons card) */
     '  vec2 dv = p - M; float dd = length(dv); float sg = 0.42 * hh; float f = exp(-dd * dd / (2.0 * sg * sg));',
     '  vec2 dir = dv / (dd + 0.0001); vec2 perp = vec2(-dir.y, dir.x); float wave = sin(dd / sg * 5.0 - uTime * 5.0);',
     '  vec2 disp = (dir * (0.75 + 0.25 * wave) + perp * 0.30 * sin(uTime * 2.2 + dd / sg * 3.0)) * f * uEnergy * 0.095 * sg;',   /* the bend: a ripple and a swirl around the pointer */
@@ -2684,7 +2699,7 @@ function initRanchShadow() {
     '  float r = 0.012 + 0.018 * f * uEnergy;',
     '  float sA = horse(p, cA, ww, hh, disp, r, 0.0); float sB = horse(p, cB, ww, hh, disp, r, 1.0); float sC = uThird > 0.5 ? 0.7 * horse(p, cC, ww, hh, disp, r, 0.0) : 0.0; float shade = 1.0 - (1.0 - sA) * (1.0 - sB) * (1.0 - sC);',
     '  float grain = 0.86 + 0.28 * vnoise(vUv * uRes * 0.42); float mott = 0.88 + 0.24 * vnoise(p * 3.2 + 4.0);',
-    '  float alpha = shade * 0.46 * grain * mott;',
+    '  float alpha = shade * 0.46 * 0.3 * grain * mott;',
     '  gl_FragColor = vec4(vec3(0.035, 0.125, 0.075) * alpha, alpha);',
     '}'].join('\n').replace(/%RATIOVAL%/g, '0.9479');
   function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(o)); return null; } return o; }
@@ -2694,22 +2709,22 @@ function initRanchShadow() {
   gl.useProgram(pr);
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   var aP = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
-  var U = {}; ['uMask', 'uRes', 'uMouse', 'uTime', 'uEnergy', 'uThird', 'uShiftB', 'uThirdB'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+  var U = {}; ['uMask', 'uRes', 'uMouse', 'uTime', 'uEnergy', 'uThird', 'uShiftB', 'uBots'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
   var tex = gl.createTexture(), ready = false, img = new Image();
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W = 1, H = 1, t0 = performance.now(), raf = 0, vis = false;
-  var thirdB = -9, mx = 0.8, my = 0.8, tx = mx, ty = my, en = 0, inside = false, sp = 0, lastX = null, lastY = null, lastT = 0;
+  var bots = [-9, -9, -9], mx = 0.8, my = 0.8, tx = mx, ty = my, en = 0, inside = false, sp = 0, lastX = null, lastY = null, lastT = 0;
   function size() {
     var b = sec.getBoundingClientRect(); W = Math.max(1, b.width); H = Math.max(1, b.height);
-    thirdB = -9;                                                                  /* phones: the third horse stands on the bottom edge of the Pasture board item in the Boarding card */
-    if (W < 700) { var dts = $$('#ranch .rows dt'), row = null; dts.forEach(function (d) { if (!row && /pasture board/i.test(d.textContent)) row = d.parentElement; }); if (row) thirdB = (row.getBoundingClientRect().bottom - b.top) / H - 0.5; }
+    bots = [-9, -9, -9];                                                          /* phones: the cards are stacked, so each horse stands on the golden bottom border of the card beside it */
+    if (W < 700) { var cols = $$('#ranch .col'); if (cols.length >= 3) bots = cols.slice(0, 3).map(function (c) { return (c.getBoundingClientRect().bottom - b.top) / H - 0.5; }); }
     var sc = Math.min(0.55, 760 / Math.max(W, H)); cv.width = Math.max(2, Math.round(W * sc)); cv.height = Math.max(2, Math.round(H * sc)); gl.viewport(0, 0, cv.width, cv.height);
   }
   function draw(now) {
     if (!ready) return;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U.uMask, 0);
-    gl.uniform2f(U.uRes, W, H); gl.uniform2f(U.uMouse, mx, my); gl.uniform1f(U.uTime, (now - t0) / 1000); gl.uniform1f(U.uEnergy, en); gl.uniform1f(U.uThird, W < 700 ? 1 : 0); gl.uniform1f(U.uShiftB, (0.02 * window.innerWidth + 150) / H); gl.uniform1f(U.uThirdB, thirdB);
+    gl.uniform2f(U.uRes, W, H); gl.uniform2f(U.uMouse, mx, my); gl.uniform1f(U.uTime, (now - t0) / 1000); gl.uniform1f(U.uEnergy, en); gl.uniform1f(U.uThird, W < 700 ? 1 : 0); gl.uniform1f(U.uShiftB, (0.02 * window.innerWidth + 150) / H); gl.uniform3f(U.uBots, bots[0], bots[1], bots[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function frame(now) {
@@ -2739,6 +2754,106 @@ function initRanchShadow() {
   window.__ranchShadow = { set: function (x, y, e) { mx = tx = x; my = ty = y; en = (e === undefined ? 1 : e); draw(performance.now()); } };
 }
 
+/* a coiled hemp lasso as the cursor over the call-to-action buttons: it is thrown out when the pointer arrives, whirls while it stays, tightens when pressed, and is pulled in when the pointer leaves */
+function initRopeCursor() {
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;        /* a real mouse only */
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.btn, a.pill';
+  var K = 0.9, CW = 170, CH = 140, OX = 85, OY = 48;                    /* size of the rope; the canvas, and where the pointer sits inside it */
+  var cv = document.createElement('canvas'); cv.className = 'rope-cursor'; cv.setAttribute('aria-hidden', 'true');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
+  var ctx = cv.getContext('2d'); if (!ctx) return;
+  document.body.appendChild(cv); document.documentElement.classList.add('rope-cur');
+  var EDGE = [43, 30, 16], DEDGE = [20, 14, 8], MID = [141, 111, 69], LIGHT = [191, 158, 104], HI = [231, 208, 150], GROOVE = [74, 56, 32], FAR = [52, 38, 22];
+  function mx(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function css(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+  function prof(arr, f) { if (!arr) return 1; var x = f * (arr.length - 1), i = Math.min(arr.length - 2, Math.floor(x)), t = x - i; return arr[i] * (1 - t) + arr[i + 1] * t; }
+  function resample(pts, ds) {
+    var seg = [0], i; for (i = 1; i < pts.length; i++) seg.push(seg[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    var tot = seg[seg.length - 1], n = Math.max(2, Math.floor(tot / ds) + 1), out = [], us = [], j = 0;
+    for (i = 0; i < n; i++) { var u = tot * i / (n - 1); while (j < seg.length - 2 && seg[j + 1] < u) j++; var span = (seg[j + 1] - seg[j]) || 1, t = (u - seg[j]) / span; out.push([pts[j][0] + (pts[j + 1][0] - pts[j][0]) * t, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * t]); us.push(u); }
+    return { P: out, u: us, tot: tot };
+  }
+  /* a twisted rope along a path; its width and shade can change along it (the near and far sides of a loop) */
+  function rope(pts, w, phase, wm, dk) {
+    var R = resample(pts, Math.max(1.0, w * 0.34)), P = R.P, u = R.u, n = P.length, d = new Array(n), k = new Array(n), i, x, y;
+    for (i = 0; i < n; i++) { var f = u[i] / (R.tot || 1); d[i] = w * prof(wm, f); k[i] = dk ? prof(dk, f) : 0; }
+    for (i = 0; i < n; i++) { ctx.fillStyle = css(mx(EDGE, DEDGE, k[i])); ctx.beginPath(); ctx.arc(P[i][0], P[i][1], d[i] / 2 + 1.0, 0, 6.2832); ctx.fill(); }
+    var lam = w * 1.25;
+    for (i = 0; i < n; i++) { var s = 0.5 + 0.5 * Math.sin(6.2832 * (u[i] / lam + phase)); ctx.fillStyle = css(mx(mx(MID, LIGHT, 0.25 + 0.5 * s), FAR, k[i] * 0.8)); ctx.beginPath(); ctx.arc(P[i][0], P[i][1], d[i] / 2, 0, 6.2832); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(74,56,32,.92)';
+    for (i = 0; i < n; i++) {
+      var ph = ((u[i] / lam + phase) % 1 + 1) % 1; if (ph >= 0.09) continue;
+      var a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), tx = P[b][0] - P[a][0], ty = P[b][1] - P[a][1], tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      var nx = -ty, ny = tx, hh = d[i] * 0.47, aa = d[i] * 0.42; x = P[i][0]; y = P[i][1];
+      ctx.lineWidth = Math.max(0.8, d[i] * 0.13); ctx.beginPath(); ctx.moveTo(x - nx * hh + tx * aa, y - ny * hh + ty * aa); ctx.lineTo(x + nx * hh - tx * aa, y + ny * hh - ty * aa); ctx.stroke();
+    }
+    for (i = 0; i < n; i++) { ctx.fillStyle = 'rgba(231,208,150,' + (0.29 * (1 - k[i])).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(P[i][0] - d[i] * 0.29, P[i][1] - d[i] * 0.33, d[i] * 0.17, 0, 6.2832); ctx.fill(); }
+  }
+  function knot(x, y, r, dark) {
+    ctx.fillStyle = css(EDGE); ctx.beginPath(); ctx.arc(x, y, r + 1.0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = css(mx(MID, FAR, dark * 0.7)); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = 'rgba(74,56,32,1)'; ctx.lineWidth = 0.9; for (var q = 0; q < 3; q++) { ctx.beginPath(); ctx.arc(x, y, r * 0.8, (20 + q * 120) * 0.01745, (80 + q * 120) * 0.01745); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(231,208,150,' + (0.45 * (1 - dark)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x - r * 0.33, y - r * 0.38, r * 0.22, 0, 6.2832); ctx.fill();
+  }
+  function curve(p) {                                                    /* a smooth curve through four points (Catmull-Rom) */
+    var q = [p[0]].concat(p, [p[p.length - 1]]), out = [], i, s;
+    for (i = 1; i < q.length - 2; i++) for (s = 0; s < 12; s++) {
+      var t = s / 12, t2 = t * t, t3 = t2 * t;
+      function c(a, b, cc, dd) { return 0.5 * ((2 * b) + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - dd) * t2 + (-a + 3 * b - 3 * cc + dd) * t3); }
+      out.push([c(q[i - 1][0], q[i][0], q[i + 1][0], q[i + 2][0]), c(q[i - 1][1], q[i][1], q[i + 1][1], q[i + 2][1])]);
+    }
+    out.push(p[p.length - 1]); return out;
+  }
+  var PITCH = 33 * Math.PI / 180, SP = Math.sin(PITCH);
+  function draw(t, grow, lag) {                                          /* the coiled lasso, at time t (0..1 per cycle) */
+    var Rr = 32 * K * grow, w = 4.6 * K, turns = 2, cx = OX, cy = OY, rr = (-12 + 5 * Math.sin(6.2832 * t * 2)) * 0.01745, c = Math.cos(rr), sn = Math.sin(rr), N = 170, i;
+    var rings = [[Rr, 3.4 * K * grow], [Rr * 0.84, -3.4 * K * grow]], far = [], near = [], knots = [];
+    function pr(a, RR, y0) { var X = RR * Math.cos(a), Z = RR * Math.sin(a), Y = Z * SP + y0; return [cx + X * c - Y * sn, cy + X * sn + Y * c, Math.sin(a)]; }
+    var ak = 6.2832 * t * turns + 0.6;
+    rings.forEach(function (rg) {
+      var fp = [], np = [], fz = [], nz = [], ang = [];
+      for (i = 0; i < N; i++) ang.push(i * 6.2832 / N);
+      var fi = [], ni = []; ang.forEach(function (a, ix) { (Math.sin(a) < 0 ? fi : ni).push(ix); });
+      fi = [(fi[0] - 1 + N) % N].concat(fi, [(fi[fi.length - 1] + 1) % N]); ni = [(ni[0] - 1 + N) % N].concat(ni, [(ni[ni.length - 1] + 1) % N]);
+      function grp(ids, store) { var pts = [], wm = [], dk = []; ids.forEach(function (ix) { var q = pr(ang[ix], rg[0], rg[1]); pts.push([q[0], q[1]]); wm.push(1 + 0.3 * q[2]); dk.push(Math.max(0, Math.min(1, -q[2])) * 0.5); }); store.push([pts, wm, dk]); }
+      grp(fi, far); grp(ni, near);
+      var kq = pr(ak, rg[0], rg[1]); knots.push(kq);
+    });
+    var kx = knots[0][0], ky = knots[0][1], kz = knots[0][2], sw = 6.2832 * t * 2;
+    var tail = curve([[kx, ky], [kx - 3 * K + lag * 0.12, ky + 14 * K], [kx + (-11 + 5 * Math.sin(sw)) * K + lag * 0.5, ky + 27 * K], [kx + (-8 + 9 * Math.sin(sw + 1)) * K + lag, ky + 40 * K]]);
+    far.forEach(function (g) { rope(g[0], w, -t * turns * 1.5, g[1], g[2]); });
+    if (kz < 0) { rope(tail, w * 0.82, -t * 3, [1, 0.6], null); knots.forEach(function (q) { knot(q[0], q[1], 3.6 * K * (1 + 0.2 * q[2]), Math.max(0, -q[2])); }); }
+    near.forEach(function (g) { rope(g[0], w, -t * turns * 1.5, g[1], g[2]); });
+    if (kz >= 0) { rope(tail, w * 0.82, -t * 3, [1, 0.6], null); knots.forEach(function (q) { knot(q[0], q[1], 3.6 * K * (1 + 0.2 * q[2]), 0); }); }
+  }
+  var px = -999, py = -999, lastX = null, vx = 0, over = false, pressed = false, g = 0, gv = 0, raf = 0, last = 0, shown = false;
+  function frame(now) {
+    raf = requestAnimationFrame(frame); var dt = Math.min(3, (now - (last || now)) / 16.7); last = now;
+    var target = over ? (pressed ? 0.78 : 1) : 0;                         /* thrown out with a little overshoot, pulled in again when it leaves */
+    for (var s = 0; s < Math.max(1, Math.round(dt)); s++) { gv += (target - g) * 0.2; gv *= 0.76; g += gv; }
+    if (g < 0) g = 0;
+    if (!over && g < 0.02 && Math.abs(gv) < 0.01) { cancelAnimationFrame(raf); raf = 0; last = 0; cv.style.opacity = '0'; shown = false; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); return; }
+    vx += (Math.max(-40, Math.min(40, (px - (lastX === null ? px : lastX)))) - vx) * 0.25; lastX = px;
+    var lag = Math.max(-22, Math.min(22, -vx * 1.4));                      /* the tail swings against the direction of travel */
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, CW, CH);
+    draw(((now / 1000) / 2.4) % 1, g, lag);
+    cv.style.transform = 'translate3d(' + Math.round(px - OX) + 'px,' + Math.round(py - OY) + 'px,0)';
+    if (!shown) { shown = true; cv.style.opacity = '1'; }
+  }
+  function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  document.addEventListener('pointermove', function (e) {
+    px = e.clientX; py = e.clientY; var el = e.target, was = over;
+    over = !!(el && el.closest && el.closest(SEL)); if (over && !was) wake(); if (over || raf) cv.style.transform = 'translate3d(' + Math.round(px - OX) + 'px,' + Math.round(py - OY) + 'px,0)';
+  }, { passive: true });
+  document.addEventListener('pointerdown', function () { pressed = true; }, { passive: true });
+  document.addEventListener('pointerup', function () { pressed = false; }, { passive: true });
+  document.addEventListener('pointercancel', function () { pressed = false; over = false; }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function () { over = false; pressed = false; });
+  window.addEventListener('blur', function () { over = false; pressed = false; });
+  window.__ropeCursor = { state: function () { return { over: over, g: +g.toFixed(2), running: !!raf }; } };
+}
+
 /* a small black horse beside the logo: it gallops as the page scrolls (facing the way you go) and stands still when you stop */
 function initRunner() {
   var el = document.getElementById('runner'); if (!el) return;
@@ -2764,7 +2879,7 @@ function initRunner() {
 
 /* the horse for sale is shown as a short silent video that plays in a loop while it is on screen */
 function initSaleVideo() {
-  var st = $('#stage3d'); if (!st) return;
+  var st = $('#stage3d'); if (!st || st.closest('[hidden]')) return;
   $$('canvas, .lens, .glfail', st).forEach(function (n) { n.parentNode.removeChild(n); });
   st.classList.add('has-video'); st.removeAttribute('tabindex'); st.setAttribute('role', 'img'); st.setAttribute('aria-label', window.SALE_VIDEO.label);
   var pg = $('.sa-right'); if (pg) pg.style.display = 'none';                  /* one horse: no arrows or tabs */
@@ -3006,7 +3121,7 @@ initCabin();
 initMap();
 initMapDraw();
 try { initRanchShadow(); } catch (e) { console.error(e); }
-try { initRunner(); } catch (e) { console.error(e); }
+try { initRunner(); } catch (e) { console.error(e); } try { initRopeCursor(); } catch (e) { console.error(e); }
 try { initMeadow(); } catch (e) { console.error(e); }
 })();
 </script>
