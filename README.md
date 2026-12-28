@@ -1,11 +1,11 @@
 # NIR&Co ranch website
 
-A single-page site for the NIR&Co horse ranch: boarding, riding lessons, tack shop, marketplace and horses for sale.
+A single-page site for the NIR&Co horse ranch: boarding, riding lessons, tack shop and horses for sale.
 
 The whole site is one file, `index.html`.
 
 Publish with GitHub Pages: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 The site loads its fonts from the internet, so it needs a connection to look complete.
-The horses-for-sale picture is a short looping video, `sale-horse.mp4`. Keep it in the same folder as `index.html`.
+The horses-for-sale picture is a short looping video, `sale-horse-cutout.mp4`. Keep it in the same folder as `index.html`.
 The browser icon and the picture shown when the link is shared are `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` and `og-image.jpg`. Keep them in the same folder as `index.html`.
 The share picture is linked as https://talargaman6.github.io/my-farm/og-image.jpg, so change that address in `index.html` if the site lives somewhere else.
