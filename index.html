@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
-/* the page always opens at the top: the browser's "restore my last scroll position" and an old #section in the address are both ignored when it loads (unless the visitor has already started to scroll) */
+/* the page always opens at the top, from the very first frame: an old #section in the address is removed before the browser can scroll to it, the saved scroll position is not restored, and any scrolling that still happens while the page loads is undone before the next frame is drawn (unless the visitor has started to scroll) */
 (function () {
+  var de = document.documentElement, moved = false, loaded = false, n = 0;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  var moved = false, de = document.documentElement;
+  try { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) { addEventListener(ev, function () { moved = true; }, { passive: true, once: true }); });
   function top() { if (moved || (window.scrollY || de.scrollTop) === 0) return; var b = de.style.scrollBehavior; de.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); de.style.scrollBehavior = b; }
-  top(); document.addEventListener('DOMContentLoaded', top); addEventListener('load', function () { top(); [60, 250, 700].forEach(function (t) { setTimeout(top, t); }); });
+  (function tick() { top(); if (!loaded && n++ < 1500) requestAnimationFrame(tick); })();
+  top(); document.addEventListener('DOMContentLoaded', top);
+  addEventListener('load', function () { loaded = true; top(); [60, 250, 700].forEach(function (t) { setTimeout(top, t); }); });
   addEventListener('pageshow', function (e) { if (!e.persisted) top(); });
 })();
 </script>
@@ -701,10 +704,10 @@ section.sale[hidden]{display:none!important}
 @media (max-width:1180px){.hdr .nav{background:#dfe3e1}}
 
 /* the "On the ranch" section is Polo Mallet White */
-#ranch{background:#ebefe8}
+#ranch{background:#eeece6}
 
 /* "The ranch, sketched" has the same Polo Mallet White background as "On the ranch" */
-.mapsec{background:#ebefe8}
+.mapsec{background:#eeece6}
 
 /* the footer: the logo on the left and the copyright on the right, on every screen size */
 .foot .wrap{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
