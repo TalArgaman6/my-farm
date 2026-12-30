@@ -1441,16 +1441,16 @@ cvB.setAttribute('aria-hidden', 'true'); el.insertBefore(cvB, cv);
   }
 
   /* one length of rope: a shadow, a round tube shaded dark to light, and the slanting marks of its twisted strands */
-  var GT = [168, 149, 116], FB = [192, 166, 124], WO = [206, 197, 173], KHAKI = 'rgb(154,148,118)';   /* Greenwich Tan, Flemish Bond, Warm Oat, French Khaki */
+  var GT = [176, 146, 98], FB = [200, 168, 112], WO = [226, 205, 158], KHAKI = 'rgb(112,92,62)';   /* Greenwich Tan, Flemish Bond, Warm Oat, French Khaki */
   function mixc(a, b, t) { return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')'; }
   function ropePath(c, P, o, dx, dy) { c.beginPath(); c.moveTo((P[0] + dx) * o, (P[1] + dy) * o); for (var i = 2; i < P.length; i += 2) c.lineTo((P[i] + dx) * o, (P[i + 1] + dy) * o); }
   function drawOne(q, cc) {
     var o = scl, c = cc || cx;
-    if (q.u) { c.lineCap = 'butt'; c.strokeStyle = KHAKI; c.lineWidth = q.w * o * 1.2; c.beginPath(); c.moveTo(q.x1 * o, q.y1 * o); c.lineTo(q.x2 * o, q.y2 * o); c.stroke(); c.strokeStyle = 'rgba(57,62,68,.30)'; c.stroke(); return; }
+    if (q.u) { c.lineCap = 'butt'; c.strokeStyle = KHAKI; c.lineWidth = q.w * o * 1.2; c.beginPath(); c.moveTo(q.x1 * o, q.y1 * o); c.lineTo(q.x2 * o, q.y2 * o); c.stroke(); c.strokeStyle = 'rgba(56,44,28,.30)'; c.stroke(); return; }
     var P = q.p, w = q.w, tn = q.tone, i;
     c.lineCap = 'butt'; c.lineJoin = 'round';
-    ropePath(c, P, o, w * 0.06, w * 0.10); c.strokeStyle = 'rgba(57,62,68,.42)'; c.lineWidth = w * o * 1.04; c.stroke();
-    ropePath(c, P, o, 0, 0); c.strokeStyle = KHAKI; c.lineWidth = w * o * 0.97; c.stroke(); c.strokeStyle = 'rgba(57,62,68,.40)'; c.stroke();
+    ropePath(c, P, o, w * 0.06, w * 0.10); c.strokeStyle = 'rgba(56,44,28,.42)'; c.lineWidth = w * o * 1.04; c.stroke();
+    ropePath(c, P, o, 0, 0); c.strokeStyle = KHAKI; c.lineWidth = w * o * 0.97; c.stroke(); c.strokeStyle = 'rgba(56,44,28,.40)'; c.stroke();
     c.strokeStyle = mixc(GT, FB, tn); c.lineWidth = w * o * 0.80; c.stroke();
     ropePath(c, P, o, -w * 0.06, -w * 0.09); c.strokeStyle = mixc(FB, WO, tn); c.lineWidth = w * o * 0.42; c.stroke();
     c.lineCap = 'butt';
@@ -1458,9 +1458,9 @@ cvB.setAttribute('aria-hidden', 'true'); el.insertBefore(cvB, cv);
       if (((q.s0 + i) % 2) !== 1) continue;
       var px = P[i * 2], py = P[i * 2 + 1], tx = P[i * 2 + 2] - P[i * 2 - 2], ty = P[i * 2 + 3] - P[i * 2 - 1], m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
       var nx = -ty, ny = tx, hw = w * 0.5 * 0.80, sl = w * 0.28, ax = px - nx * hw - tx * sl, ay = py - ny * hw - ty * sl, bx = px + nx * hw + tx * sl, by = py + ny * hw + ty * sl, bow = w * 0.10;
-      c.strokeStyle = 'rgba(57,62,68,.55)'; c.lineWidth = w * o * 0.15;
+      c.strokeStyle = 'rgba(56,44,28,.55)'; c.lineWidth = w * o * 0.15;
       c.beginPath(); c.moveTo((ax - tx * w * 0.14) * o, (ay - ty * w * 0.14) * o); c.quadraticCurveTo(((ax + bx) / 2 + tx * bow - tx * w * 0.14) * o, ((ay + by) / 2 + ty * bow - ty * w * 0.14) * o, (bx - tx * w * 0.14) * o, (by - ty * w * 0.14) * o); c.stroke();
-      c.strokeStyle = 'rgba(206,197,173,' + (0.34 + 0.42 * tn).toFixed(2) + ')'; c.lineWidth = w * o * 0.13;
+      c.strokeStyle = 'rgba(226,205,158,' + (0.34 + 0.42 * tn).toFixed(2) + ')'; c.lineWidth = w * o * 0.13;
       c.beginPath(); c.moveTo(ax * o, ay * o); c.quadraticCurveTo(((ax + bx) / 2 + tx * bow) * o, ((ay + by) / 2 + ty * bow) * o, bx * o, by * o); c.stroke();
     }
   }
@@ -3951,6 +3951,45 @@ function makeBloomAtlas(variants, cell, stages) {
   variants.forEach(function (v, vi) { for (var si = 0; si < stages; si++) bloomCell(ctx, si * cell, vi * cell, cell, v, si / (stages - 1)); }); return c;
 }
 
+</script>
+
+<script>
+/* two little bees fly in circles round the pointer while it is over a button; the bees circle the real pointer position, so clicking stays exact.
+   Only for a mouse (not touch), never inside a modal dialog (it would sit under it), and not for visitors who prefer reduced motion. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = 'button, .btn, .pill, [role="button"], .tab, .chip, .menu-btn, .fold-btn, .pg';
+  var st = document.createElement('style');
+  st.textContent = '#beeCur{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .16s;will-change:transform}#beeCur.on{opacity:1}'
+    + '#beeCur .orb{position:absolute;left:0;top:0;width:0;height:0;animation:beeOrbit 1.4s linear infinite}#beeCur .orb.b{animation-delay:-.7s}'
+    + '#beeCur .bee{position:absolute;left:5px;top:-5.5px;width:16px;height:11px;transform:rotate(90deg);filter:drop-shadow(0 1px 1px rgba(40,30,10,.35));animation:beeBob .32s ease-in-out infinite alternate}'
+    + '#beeCur .bee svg{display:block}#beeCur .wf{transform-box:view-box;transform-origin:9.4px 5.0px;animation:beeWing .055s ease-in-out infinite alternate}#beeCur .wf.far{animation-delay:-.028s}#beeCur .fan{animation:beeFan .11s ease-in-out infinite alternate}'
+    + '@keyframes beeOrbit{to{transform:rotate(360deg)}}@keyframes beeBob{from{translate:0 -.8px}to{translate:0 .8px}}@keyframes beeWing{from{transform:rotate(6deg)}to{transform:rotate(70deg)}}@keyframes beeFan{from{opacity:.45}to{opacity:1}}'
+    + '.bee-hover,.bee-hover *{cursor:none !important}';
+  document.head.appendChild(st);
+  var BEE = '<svg viewBox="0 0 20 14" width="16" height="11" aria-hidden="true" focusable="false" style="overflow:visible"><defs><clipPath id="beeB"><ellipse cx="9.6" cy="8.6" rx="6.4" ry="4.1"/></clipPath></defs><g class="wgs"><path class="fan" d="M9.4,5.0 L1.84,4.21 A7.6,7.6 0 0 1 6.80,-2.14 Z" fill="#dde9f4" fill-opacity=".5"/><g class="wf far"><ellipse cx="7.0" cy="4.9" rx="3.9" ry="1.9" fill="#f4f9fe" fill-opacity=".55" stroke="#90a8bf" stroke-width=".45"/></g><g class="wf near"><ellipse cx="5.7" cy="4.9" rx="3.9" ry="1.9" fill="#f4f9fe" fill-opacity=".9" stroke="#90a8bf" stroke-width=".5"/></g></g><path d="M3.6,8.6 L1.3,8.6 L3.6,7.6Z" fill="#2b2620"/><g clip-path="url(#beeB)"><rect x="3" y="4" width="14" height="10" fill="#f4b92a"/><rect x="6.1" y="4" width="2" height="10" fill="#2b2620"/><rect x="9.6" y="4" width="2" height="10" fill="#2b2620"/></g><circle cx="16.1" cy="8.6" r="2.7" fill="#2b2620"/><circle cx="17.1" cy="7.8" r=".7" fill="#fff"/><path d="M17.6,6.4 q1,-1.6 2.2,-1.5" stroke="#2b2620" stroke-width=".6" fill="none" stroke-linecap="round"/></svg>';
+  var cur = document.createElement('div'); cur.id = 'beeCur'; cur.setAttribute('aria-hidden', 'true');
+  cur.innerHTML = '<div class="orb"><div class="bee">' + BEE + '</div></div><div class="orb b"><div class="bee">' + BEE + '</div></div>';
+  document.body.appendChild(cur);
+  var x = -100, y = -100, tx = -100, ty = -100, raf = 0, hot = null;
+  function tick() { x += (tx - x) * 0.55; y += (ty - y) * 0.55; cur.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; raf = (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) ? requestAnimationFrame(tick) : 0; }
+  function go() { if (!raf) raf = requestAnimationFrame(tick); }
+  function setHot(el) {
+    if (el === hot) return;
+    if (hot) hot.classList.remove('bee-hover');
+    if (el && !hot) { x = tx; y = ty; cur.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; }
+    hot = el;
+    if (el) { el.classList.add('bee-hover'); cur.classList.add('on'); } else cur.classList.remove('on');
+  }
+  function buttonAt(t) { var el = t && t.closest ? t.closest(SEL) : null; return el && !el.disabled && !el.closest('dialog') ? el : null; }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') { setHot(null); return; }
+    tx = e.clientX; ty = e.clientY; setHot(buttonAt(e.target)); if (hot) go();
+  }, { passive: true });
+  window.addEventListener('scroll', function () { if (!hot || tx < 0) return; setHot(buttonAt(document.elementFromPoint(tx, ty))); }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function () { setHot(null); });
+  window.addEventListener('blur', function () { setHot(null); });
+})();
 </script>
 </body>
 </html>
