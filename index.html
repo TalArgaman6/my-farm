@@ -2345,9 +2345,9 @@ io.observe(root);
 }
 /* the sand reacts to the mouse (WebGL): moving over the map presses a soft groove with a raised rim into the sand, lit from the same upper-left light as the carving, with a few grains turned over; and the drawn map itself is pushed aside and dragged along for a moment, as if the mouse had gone through it (the shader redraws the map's own picture, displaced, wherever the sand is disturbed). It all settles back in about two seconds. When the mouse goes out past the frame, some sand is pushed over the edge and a scatter of grains lands on the page outside it. A small height-and-motion field (CPU) covers the map and a margin around it; one shader works on the map, another scatters grains in the margin. Only runs while there is something to show, only with a mouse, and not with reduced motion. */
 function initSandSoil() {
-var root = $('#farmLayers'), wrap = $('#mapWrap'), top = root && $('#farmMap', root), car = $('#sandCarved');
+var root = $('#farmLayers'), wrap = $('#mapWrap'), sec = $('#map'), top = root && $('#farmMap', root), car = $('#sandCarved');
 if (!root || !wrap || !top || reduce || !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)) return;      /* only where there is a real mouse */
-var MARG = 90, HW = 320, HH = Math.round(HW * 725 / 1164), PUSH = 26, DRAG = 8;
+var MARG = 320, CARRY = 60, HW = 320, HH = Math.round(HW * 725 / 1164), PUSH = 26, DRAG = 8;
 var VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 var FS_IN = [
 'precision mediump float;varying vec2 v;uniform sampler2D uH;uniform sampler2D uPic;uniform vec2 uT;uniform vec2 uRes;uniform vec4 uSub;uniform vec2 uPx;uniform vec3 uK;',
@@ -2371,19 +2371,30 @@ var FS_IN = [
 ' else gl_FragColor=shade;',
 '}'].join('\n');
 var FS_OUT = [
-'precision mediump float;varying vec2 v;uniform sampler2D uH;uniform vec2 uRes;uniform vec4 uIn;',
-'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+'precision mediump float;varying vec2 v;uniform sampler2D uH;uniform vec2 uCss;uniform vec4 uIn;',
+'float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+'bool inMap(vec2 q){return q.x>uIn.x&&q.x<uIn.z&&q.y>uIn.y&&q.y<uIn.w;}',
 'void main(){',
-' if(v.x>uIn.x&&v.x<uIn.z&&v.y>uIn.y&&v.y<uIn.w){gl_FragColor=vec4(0.);return;}',
+' if(inMap(v)){gl_FragColor=vec4(0.);return;}',                                                   /* the map itself is handled by the other canvas */
 ' vec4 c=texture2D(uH,v);float m=clamp((c.r+c.g)*1.7,0.,1.);',
-' if(m<.01){gl_FragColor=vec4(0.);return;}',
-' vec2 g=floor(v*uRes/1.5);float r1=hash(g),r2=hash(g+5.1),r3=hash(g+11.7);',
-' float dens=m*m*.62;',
-' vec3 base=mix(vec3(.80,.72,.55),vec3(.56,.47,.31),r2);base=mix(base,vec3(.95,.90,.77),step(.86,r3)*.65);',
-' float a=step(r1,dens)*.85;',
-' float heap=smoothstep(0.,.7,m)*.07;',
-' vec4 grain=vec4(base*a,a),sh=vec4(vec3(.36,.28,.16)*heap,heap);',
-' gl_FragColor=grain+sh*(1.-grain.a);',
+' if(m<.006){gl_FragColor=vec4(0.);return;}',
+' vec2 p=v*uCss/3.4,g=floor(p),f=fract(p);',                                                       /* cells of about 3.4 css px, each holding at most one grain at a random spot */
+' float a=0.,tone=0.;',
+' for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){',
+'  vec2 cell=g+vec2(float(i),float(j));vec2 cuv=(cell+.5)*3.4/uCss;',
+'  if(inMap(cuv))continue;',
+'  vec4 cc=texture2D(uH,cuv);float mc=clamp((cc.r+cc.g)*1.7,0.,1.);',                                /* how stirred the sand is where this grain sits */
+'  if(h1(cell)<mc*mc*.95){',
+'   vec2 pos=vec2(float(i),float(j))+.12+.76*vec2(h1(cell+3.1),h1(cell+7.7));',
+'   float rad=.2+.15*h1(cell+9.3);',
+'   float k=(1.-smoothstep(rad*.3,rad,length(f-pos)))*smoothstep(.01,.16,mc);',                      /* a small round grain with a soft edge, fading in and out with the stirring */
+'   if(k>a){a=k;tone=h1(cell+5.5);}',
+'  }',
+' }',
+' vec3 col=mix(vec3(.80,.72,.55),vec3(.62,.53,.37),tone);',
+' float veil=smoothstep(.0,.7,m)*.075;',                                                            /* a very faint sandy haze under the grains */
+' vec4 grain=vec4(col*a*.9,a*.9),haze=vec4(vec3(.70,.62,.45)*veil,veil);',
+' gl_FragColor=grain+haze*(1.-grain.a);',
 '}'].join('\n');
 function mk(cv, fsSrc) {
 var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); if (!gl) return null;
@@ -2415,28 +2426,29 @@ if (car) {
 loadPic(car.getAttribute('href'), false);
 new MutationObserver(function () { var s = car.getAttribute('href'); if (s && s.indexOf('data:') !== 0) loadPic(s, true); }).observe(car, { attributes: true, attributeFilter: ['href'] });
 }
-var W = 0, H = 0, cellX = 1, cellY = 1, m = 0, mpx = 0, EW = HW, EH = HH, R = new Float32Array(1), G = new Float32Array(1), VX = new Float32Array(1), VY = new Float32Array(1), px = new Uint8Array(4);
+var W = 0, H = 0, cellX = 1, cellY = 1, ml = 0, mr = 0, mt = 0, mb = 0, carry = 0, EW = HW, EH = HH, R = new Float32Array(1), G = new Float32Array(1), VX = new Float32Array(1), VY = new Float32Array(1), px = new Uint8Array(4);
 var vis = false, last = null, wasIn = false, running = false, lastT = 0;
 function fit() {
-var r = root.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), d1 = 1; W = r.width; H = r.height; if (!W) return;      /* the map layer at the screen's full sharpness (it draws nothing where the sand is still); the margin's grains at 1x */
+var r = root.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), sr = sec ? sec.getBoundingClientRect() : r, d = Math.min(window.devicePixelRatio || 1, 2), d1 = 1; W = r.width; H = r.height; if (!W) return;
 cellX = W / HW; cellY = H / HH;
-var room = Math.min(MARG, r.left, innerWidth - r.right); m = (B && room >= 12) ? Math.floor(room / cellX) : 0; mpx = m * cellX;    /* the margin is never wider than the room beside the map, so the page can not gain a sideways scrollbar */
-EW = HW + 2 * m; EH = HH + 2 * m; R = new Float32Array(EW * EH); G = new Float32Array(EW * EH); VX = new Float32Array(EW * EH); VY = new Float32Array(EW * EH); px = new Uint8Array(EW * EH * 4);
+function cells(room, c) { room = Math.min(MARG, room); return (B && room >= 10) ? Math.floor(room / c) : 0; }       /* each side reaches as far as there is room: the section's own top and bottom edges, and the sides of the screen (never wider than the screen, so no sideways scrollbar) */
+ml = cells(r.left, cellX); mr = cells(document.documentElement.clientWidth - r.right, cellX); mt = cells(r.top - sr.top, cellY); mb = cells(sr.bottom - r.bottom, cellY);
+EW = HW + ml + mr; EH = HH + mt + mb; R = new Float32Array(EW * EH); G = new Float32Array(EW * EH); VX = new Float32Array(EW * EH); VY = new Float32Array(EW * EH); px = new Uint8Array(EW * EH * 4);
 for (var q = 0; q < EW * EH; q++) { px[q * 4 + 2] = 128; px[q * 4 + 3] = 128; }
 cvIn.width = Math.max(2, Math.round(W * d)); cvIn.height = Math.max(2, Math.round(H * d)); A.gl.viewport(0, 0, cvIn.width, cvIn.height);
-A.gl.uniform2f(A.u('uRes'), cvIn.width, cvIn.height); A.gl.uniform2f(A.u('uT'), 1 / HW, 1 / HH); A.gl.uniform4f(A.u('uSub'), m / EW, m / EH, HW / EW, HH / EH); A.gl.uniform2f(A.u('uPx'), 1 / W, 1 / H);
+A.gl.uniform2f(A.u('uRes'), cvIn.width, cvIn.height); A.gl.uniform2f(A.u('uT'), 1 / HW, 1 / HH); A.gl.uniform4f(A.u('uSub'), ml / EW, mt / EH, HW / EW, HH / EH); A.gl.uniform2f(A.u('uPx'), 1 / W, 1 / H);
 A.gl.activeTexture(A.gl.TEXTURE0); A.gl.bindTexture(A.gl.TEXTURE_2D, A.tex); A.gl.texImage2D(A.gl.TEXTURE_2D, 0, A.gl.RGBA, EW, EH, 0, A.gl.RGBA, A.gl.UNSIGNED_BYTE, px);
 if (B) {
-if (m) {
-var OW = W + 2 * mpx, OH = H + 2 * (m * cellY);
-cvOut.style.cssText = 'left:' + (r.left - wr.left - mpx) + 'px;top:' + (r.top - wr.top - m * cellY) + 'px;width:' + OW + 'px;height:' + OH + 'px;display:block';
-cvOut.width = Math.max(2, Math.round(OW * d1)); cvOut.height = Math.max(2, Math.round(OH * d1)); B.gl.viewport(0, 0, cvOut.width, cvOut.height);
-B.gl.uniform2f(B.u('uRes'), cvOut.width, cvOut.height); B.gl.uniform4f(B.u('uIn'), mpx / OW, (m * cellY) / OH, 1 - mpx / OW, 1 - (m * cellY) / OH);
+if (ml + mr + mt + mb) {
+var OW = W + (ml + mr) * cellX, OH = H + (mt + mb) * cellY;
+cvOut.style.cssText = 'left:' + (r.left - wr.left - ml * cellX) + 'px;top:' + (r.top - wr.top - mt * cellY) + 'px;width:' + OW + 'px;height:' + OH + 'px;display:block';
+cvOut.width = Math.max(2, Math.round(OW * d)); cvOut.height = Math.max(2, Math.round(OH * d)); B.gl.viewport(0, 0, cvOut.width, cvOut.height);
+B.gl.uniform2f(B.u('uCss'), OW, OH); B.gl.uniform4f(B.u('uIn'), ml * cellX / OW, mt * cellY / OH, 1 - mr * cellX / OW, 1 - mb * cellY / OH);
 B.gl.bindTexture(B.gl.TEXTURE_2D, B.tex); B.gl.texImage2D(B.gl.TEXTURE_2D, 0, B.gl.RGBA, EW, EH, 0, B.gl.RGBA, B.gl.UNSIGNED_BYTE, px);
 } else cvOut.style.display = 'none';
 }
 }
-fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(root); else addEventListener('resize', fit);
+fit(); if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(root); if (sec) ro.observe(sec); } else addEventListener('resize', fit);
 function stamp(x, y, a, rs, vx, vy) {                          /* a depression with a raised rim, and the motion that made it, in height-field cells */
 var r0 = 4.8 * (rs || 1), rr = Math.ceil(r0 * 1.7), cx0 = Math.round(x), cy0 = Math.round(y), i, j;
 for (j = Math.max(0, cy0 - rr); j <= Math.min(EH - 1, cy0 + rr); j++) for (i = Math.max(0, cx0 - rr); i <= Math.min(EW - 1, cx0 + rr); i++) {
@@ -2455,7 +2467,7 @@ var gl = o.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.te
 function clearAll() { A.gl.clear(A.gl.COLOR_BUFFER_BIT); if (B) B.gl.clear(B.gl.COLOR_BUFFER_BIT); }
 function frame(now) {
 if (!running) return;
-var dt = Math.min(120, now - lastT) / 16.67; lastT = now;
+var dt = Math.min(300, now - lastT) / 16.67; lastT = now;
 var f = Math.pow(0.972, dt), fv = Math.pow(0.955, dt), mx = 0;
 for (var k = 0, n = R.length; k < n; k++) {
 var r = R[k] * f, g = G[k] * f, vx = VX[k] * fv, vy = VY[k] * fv; if (r < 0.002) r = 0; if (g < 0.002) g = 0; if (vx < 0.004 && vx > -0.004) vx = 0; if (vy < 0.004 && vy > -0.004) vy = 0;
@@ -2463,28 +2475,31 @@ R[k] = r; G[k] = g; VX[k] = vx; VY[k] = vy;
 px[k * 4] = r * 255; px[k * 4 + 1] = g * 255; px[k * 4 + 2] = 128 + vx * 127; px[k * 4 + 3] = 128 + vy * 127; if (r > mx) mx = r; if (g > mx) mx = g;
 }
 A.gl.uniform3f(A.u('uK'), (picOK && car && !car.hasAttribute('mask')) ? 1 : 0, PUSH, DRAG);      /* no warping until the map has finished drawing itself */
-draw(A); if (B && m) draw(B);
-if (mx < 0.004 && !last) { running = false; clearAll(); return; }           /* settled: stop drawing until the mouse comes back */
+draw(A); if (B && (ml + mr + mt + mb)) draw(B);
+if (mx < 0.004) { running = false; clearAll(); return; }           /* flat: stop drawing until the mouse stirs the sand again */
 requestAnimationFrame(frame);
 }
 function wake() { if (!running && vis && !document.hidden) { running = true; lastT = performance.now(); requestAnimationFrame(frame); } }
 window.addEventListener('pointermove', function (e) {
 if (e.pointerType !== 'mouse' || !vis) return;
 var r = root.getBoundingClientRect(); if (!r.width) return;                     /* measured fresh: the page scrolls, so a saved position goes stale */
-var x = (e.clientX - r.left) / cellX + m, y = (e.clientY - r.top) / cellY + m;
-if (x < 0 || y < 0 || x >= EW || y >= EH) { last = null; wasIn = false; return; }
-var inside = x >= m && x < m + HW && y >= m && y < m + HH;
+var x = (e.clientX - r.left) / cellX + ml, y = (e.clientY - r.top) / cellY + mt;
+if (x < 0 || y < 0 || x >= EW || y >= EH) { last = null; wasIn = false; carry = 0; return; }
+var inside = x >= ml && x < ml + HW && y >= mt && y < mt + HH, stirred = false;
+if (inside) carry = CARRY;
 if (last) {
-var dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(dist / 2.6)), a = Math.min(1, 0.32 + dist * 0.05), sp = Math.min(1, dist / 7), ux = dist ? dx / dist * sp : 0, uy = dist ? dy / dist * sp : 0;
-for (var s = 1; s <= steps; s++) stamp(last.x + dx * s / steps, last.y + dy * s / steps, a / Math.sqrt(steps), 1, ux, uy);
-if (wasIn && !inside && m) burst(x, y, dx, dy);
-} else stamp(x, y, 0.3, 1, 0, 0);
-wasIn = inside; last = { x: x, y: y }; wake();
+var dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(dist / 2.6)), sp = Math.min(1, dist / 7), ux = dist ? dx / dist * sp : 0, uy = dist ? dy / dist * sp : 0;
+if (!inside) carry -= dist;                                                    /* out on the page: the sand the mouse brought out with it runs out after a while, so merely hovering near the map stirs nothing */
+var kk = inside ? 1 : Math.max(0, Math.min(1, carry / 24)), a = Math.min(1, 0.32 + dist * 0.05) * kk;
+if (kk > 0) { stirred = true; for (var s = 1; s <= steps; s++) stamp(last.x + dx * s / steps, last.y + dy * s / steps, a / Math.sqrt(steps), 1, ux * kk, uy * kk); }
+if (wasIn && !inside && (ml + mr + mt + mb)) { burst(x, y, dx, dy); stirred = true; }
+} else if (inside) { stamp(x, y, 0.3, 1, 0, 0); stirred = true; }
+wasIn = inside; last = { x: x, y: y }; if (stirred) wake();
 }, { passive: true });
-document.addEventListener('pointerleave', function () { last = null; wasIn = false; });
-window.addEventListener('blur', function () { last = null; wasIn = false; });
+document.addEventListener('pointerleave', function () { last = null; wasIn = false; carry = 0; });
+window.addEventListener('blur', function () { last = null; wasIn = false; carry = 0; });
 new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (!vis) { running = false; last = null; wasIn = false; clearAll(); } }, { threshold: 0.05 }).observe(root);
-window.__sandsoil = { active: function () { return running; }, peak: function () { var mm = 0; for (var k = 0; k < R.length; k++) if (R[k] > mm) mm = R[k]; return mm; }, margin: function () { return m; }, picture: function () { return picOK; } };
+window.__sandsoil = { active: function () { return running; }, peak: function () { var mm = 0; for (var k = 0; k < R.length; k++) if (R[k] > mm) mm = R[k]; return mm; }, margin: function () { return [ml, mr, mt, mb]; }, picture: function () { return picOK; } };
 }
 /* pin sizes: the pictures are scaled to the page width, so their pins shrink with them; each set of pins is scaled so it stays between 28 and 36px across on screen */
 function initPinSizes() {
