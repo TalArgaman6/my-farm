@@ -22,6 +22,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f2f6f3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NIR&amp;Co">
@@ -815,6 +816,15 @@ html[data-tf^="rl-"] :is(h1,h2,h3,.hname,.fold-t),h1,h2,h3,.hname,.fold-t,.intro
 /* the U of "Udim Ranch" (hero and footer) is a letter of a tiny font that holds one glyph: a horseshoe with straight legs, a horseshoe finish on its tips and nail holes cut through. As a real letter it sits on exactly the same baseline as the others, at every size and position. */
 @font-face{font-family:"Horseshoe U";src:url(data:font/woff;base64,d09GRgABAAAAAAMkAAoAAAAABEAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAADcAAABgWuxXjGNtYXAAAAGkAAAAMQAAADwApwCRZ2x5ZgAAAeAAAACeAAABHnQVrLFoZWFkAAAA9AAAADYAAAA2MSZuqGhoZWEAAAEsAAAAHgAAACQGpQJjaG10eAAAAZwAAAAIAAAACAU1/85sb2NhAAAB2AAAAAYAAAAGAI8AAG1heHAAAAFMAAAAFwAAACAACgBqbmFtZQAAAoAAAACRAAABI/Xl5mlwb3N0AAADFAAAAA8AAAAmADwAAAABAAAAAQAAns3fKF8PPPUAAwPoAAAAAOdalPIAAAAA51qU8v/O//gDjAPsAAAAAwACAAAAAAAAeJxjYGRgYPb4nwUkHf+f+7+VuYcBKIICmACTygYNAAB4nGNgZGBgYGLIYGBnYACz0AAAC2AAdQB4nGNgYZrNOIGBlYGFgTBgROb4eQY5MxxgCGUoZfb4n8XAwOzBMA0mx7SHaQ+QUmBgAAAWqAgkAAH0AAADQf/OeJxjYGBgYmBgYAZiESDJCKZZGDSANBuQZgTKhjKU/v8P5IPp/2v+94BVAQEAmFMJMgAAAAAAAAAAjwAAeJxjYP9/7v8P5h7mNwzyDNoM5gzODP4M0QzpDAzMiqLKgiJiYsZGZmamgsqmYC4fk7KSHhOQa26ipqzEJioCklZFYrOSKG7EKGfomOfsnOdoxChv5Fw2OzJydpmz0S5JQSEpKSFBSaYFIBLE+5tAnBjzm+R/MkDzgKYyPkkGskEGggxmfMImKCUlKCQpKQSlt6DxtyKxQTQDAF+ONL8AAHichYwxC8IwEEZfmlBRwUHBOUNx6+xf6OJSyOTUIbRDIdDQVf+6lzYIiuAduXv3+Aiw44EilWK/zFQFG7lW1hylVzacqDKXi9cosxVz5pq54MAts5b0PbPhwjNzmXwTpujjELx1re/nsZvextXfxjqbFQ2BiYiXNwh7LI5Wds/MSMevjKP+m0n/2M/UCy2aLg4AAAB4nGNgYsAPQPIWAACyAD0A) format("woff");font-display:block}
 .hs{font-family:"Horseshoe U",var(--ui),sans-serif;font-weight:400;font-synthesis:none}
+
+/* the cabin is hidden until it scrolls into view and builds itself; while it builds, the two flat pictures are replaced by animated pieces of themselves */
+#cabinSvg.cb-wait>*{visibility:hidden}
+#cabinSvg.cb-run>img.ly{visibility:hidden}
+#cabinSvg>svg.cb{overflow:hidden}
+
+/* the map is narrower and centred, so the sand patch (the map plus its border, which reaches about 3.4% of the map's width past each side) keeps clear of the sides of the screen: about 80vw in all on a desktop; on smaller screens the border always fits with a gap. The proportions are fixed by the map's own aspect ratio. */
+#mapWrap{max-width:calc((100vw - 32px)/1.0687);margin-left:auto;margin-right:auto}
+@media (min-width:1000px){#mapWrap{max-width:75vw}}
 </style>
 </head>
 <body>
@@ -2356,13 +2366,23 @@ if (!root || !wrap || !top || reduce || !(window.matchMedia && matchMedia('(hove
 var MARG = 320, CARRY = 60, HW = 320, HH = Math.round(HW * 725 / 1164), PUSH = 26, DRAG = 8;
 var VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 var FS_IN = [
-'precision mediump float;varying vec2 v;uniform sampler2D uH;uniform sampler2D uPic;uniform vec2 uT;uniform vec2 uRes;uniform vec4 uSub;uniform vec2 uPx;uniform vec3 uK;',
+'#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif',
+'varying vec2 v;uniform sampler2D uH;uniform sampler2D uPic;uniform vec2 uT;uniform vec2 uRes;uniform vec4 uSub;uniform vec2 uPx;uniform vec3 uK;uniform vec4 uPr[24];uniform vec3 uPm;uniform vec2 uSz;',
 'vec2 tc(vec2 q){return uSub.xy+q*uSub.zw;}',
 'float hh(vec2 q){vec4 c=texture2D(uH,tc(q));return c.g*.55-c.r;}',
 'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+'float shoeD(vec2 q){float wx=.5,y0=.14,yl=-.74;float dc=q.y>y0?abs(length(q-vec2(0.,y0))-wx):abs(abs(q.x)-wx);float d=dc-.19;if(q.y<yl)d=length(q-vec2(sign(q.x)*wx,yl))-.19;vec2 e1=vec2(wx,yl),e2=vec2(-wx,yl);return min(d,min(length(q-e1),length(q-e2))-.245);}',      /* a horseshoe seen from above, like the U of the logo: two straight arms joined by a round toe, toe towards +y, with a calk on each arm end */
+'float hoofD(vec2 q){float wx=.5,y0=.14;return q.y>y0?length(q-vec2(0.,y0))-wx:max(abs(q.x)-wx,-.62-q.y);}',
+'float printH(vec2 p){float h=0.;for(int i=0;i<24;i++){vec4 P=uPr[i];if(P.w<=0.)continue;vec2 dl=p-P.xy;if(dot(dl,dl)>uPm.x*uPm.x*3.4)continue;float ca=cos(P.z),sa=sin(P.z);vec2 q=vec2(-sa*dl.x+ca*dl.y,ca*dl.x+sa*dl.y)/uPm.x;float d=shoeD(q);float ring=1.-smoothstep(-.07,.07,d);float inner=(1.-smoothstep(-.12,.1,hoofD(q)))*(1.-ring);float rim=smoothstep(0.,.06,d)*(1.-smoothstep(.06,.34,d));h+=P.w*(-ring-.4*inner+.2*rim);}return h;}',
 'void main(){',
+' vec2 pp=v*uSz;vec4 pc=vec4(0.);',
+' if(uPm.y>.5){bool nr=false;for(int i=0;i<24;i++){vec4 P=uPr[i];if(P.w>0.){vec2 dl=pp-P.xy;if(dot(dl,dl)<uPm.x*uPm.x*3.4)nr=true;}}',
+'  if(nr){float e=.8;float h0=printH(pp);float gx=(printH(pp+vec2(e,0.))-printH(pp-vec2(e,0.)))/(2.*e),gy=(printH(pp+vec2(0.,e))-printH(pp-vec2(0.,e)))/(2.*e);',
+'   vec3 pn=normalize(vec3(-gx*uPm.z,-gy*uPm.z,1.));vec3 pl=normalize(vec3(-.5,-.55,.68));float pd=dot(pn,pl)-pl.z;',
+'   vec3 pcol=pd>0.?vec3(1.,.97,.88):vec3(.40,.33,.24);float pa=clamp(abs(pd)*2.2,0.,1.)*.9;float ao=clamp(-h0,0.,1.)*.3;',
+'   vec4 psh=vec4(pcol*pa,pa);vec4 poc=vec4(vec3(.30,.24,.16)*ao,ao);pc=psh+poc*(1.-psh.a);}}',
 ' vec4 c=texture2D(uH,tc(v));float m=clamp((c.r+c.g)*1.7,0.,1.);',
-' if(m<.004){gl_FragColor=vec4(0.);return;}',
+' if(m<.004){gl_FragColor=pc;return;}',
 ' float hx=hh(v+vec2(uT.x,0.))-hh(v-vec2(uT.x,0.)),hy=hh(v+vec2(0.,uT.y))-hh(v-vec2(0.,uT.y));',
 ' vec3 n=normalize(vec3(-hx*3.4,-hy*3.4,1.));vec3 L=normalize(vec3(-.5,-.55,.68));',
 ' float d=dot(n,L)-L.z;',
@@ -2372,9 +2392,10 @@ var FS_IN = [
 ' float a=clamp(abs(d)*1.7,0.,1.)*.6*min(1.,m*1.4);',
 ' a+=step(.985,r2)*m*.2;',
 ' a=min(a,.6);vec4 shade=vec4(col*a,a);',
-' float mk=smoothstep(.012,.075,m)*uK.x;',                                                                    /* the drawn map, redrawn displaced: pushed away from the groove and dragged along with the mouse */
-' if(mk>.003){vec2 vel=vec2(c.b,c.a)*2.-1.;vec2 dpx=-vec2(hx,hy)*uK.y-vel*uK.z*m;vec3 pic=texture2D(uPic,v+dpx*uPx).rgb;gl_FragColor=shade+vec4(pic*mk,mk)*(1.-shade.a);}',
-' else gl_FragColor=shade;',
+' float mk=smoothstep(.012,.075,m)*uK.x;',
+' vec4 oc=shade;',
+' if(mk>.003){vec2 vel=vec2(c.b,c.a)*2.-1.;vec2 dpx=-vec2(hx,hy)*uK.y-vel*uK.z*m;vec3 pic=texture2D(uPic,v+dpx*uPx).rgb;oc=shade+vec4(pic*mk,mk)*(1.-shade.a);}',
+' gl_FragColor=pc+oc*(1.-pc.a);',
 '}'].join('\n');
 var FS_OUT = [
 'precision mediump float;varying vec2 v;uniform sampler2D uH;uniform vec2 uCss;uniform vec4 uIn;',
@@ -2434,6 +2455,7 @@ new MutationObserver(function () { var s = car.getAttribute('href'); if (s && s.
 }
 var W = 0, H = 0, cellX = 1, cellY = 1, ml = 0, mr = 0, mt = 0, mb = 0, carry = 0, EW = HW, EH = HH, R = new Float32Array(1), G = new Float32Array(1), VX = new Float32Array(1), VY = new Float32Array(1), px = new Uint8Array(4);
 var vis = false, last = null, wasIn = false, running = false, lastT = 0;
+var prints = [], PMAX = 24, PHOLD = 750, PFADE = 1500, PK = 5.0, PRR = 13.6, pathAcc = 0, pside = 1, pdx = 1, pdy = 0, lastP = null, PRA = new Float32Array(96), prLoc = null;
 function fit() {
 var r = root.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), sr = sec ? sec.getBoundingClientRect() : r, d = Math.min(window.devicePixelRatio || 1, 2), d1 = 1; W = r.width; H = r.height; if (!W) return;
 cellX = W / HW; cellY = H / HH;
@@ -2442,7 +2464,8 @@ ml = cells(r.left, cellX); mr = cells(document.documentElement.clientWidth - r.r
 EW = HW + ml + mr; EH = HH + mt + mb; R = new Float32Array(EW * EH); G = new Float32Array(EW * EH); VX = new Float32Array(EW * EH); VY = new Float32Array(EW * EH); px = new Uint8Array(EW * EH * 4);
 for (var q = 0; q < EW * EH; q++) { px[q * 4 + 2] = 128; px[q * 4 + 3] = 128; }
 cvIn.width = Math.max(2, Math.round(W * d)); cvIn.height = Math.max(2, Math.round(H * d)); A.gl.viewport(0, 0, cvIn.width, cvIn.height);
-A.gl.uniform2f(A.u('uRes'), cvIn.width, cvIn.height); A.gl.uniform2f(A.u('uT'), 1 / HW, 1 / HH); A.gl.uniform4f(A.u('uSub'), ml / EW, mt / EH, HW / EW, HH / EH); A.gl.uniform2f(A.u('uPx'), 1 / W, 1 / H);
+A.gl.uniform2f(A.u('uRes'), cvIn.width, cvIn.height); A.gl.uniform2f(A.u('uT'), 1 / HW, 1 / HH); A.gl.uniform4f(A.u('uSub'), ml / EW, mt / EH, HW / EW, HH / EH); A.gl.uniform2f(A.u('uPx'), 1 / W, 1 / H); A.gl.uniform2f(A.u('uSz'), W, H);
+PRR = 0.44 * Math.max(28, Math.min(36, 30.4 * W / 1164));
 A.gl.activeTexture(A.gl.TEXTURE0); A.gl.bindTexture(A.gl.TEXTURE_2D, A.tex); A.gl.texImage2D(A.gl.TEXTURE_2D, 0, A.gl.RGBA, EW, EH, 0, A.gl.RGBA, A.gl.UNSIGNED_BYTE, px);
 if (B) {
 if (ml + mr + mt + mb) {
@@ -2480,19 +2503,44 @@ var r = R[k] * f, g = G[k] * f, vx = VX[k] * fv, vy = VY[k] * fv; if (r < 0.002)
 R[k] = r; G[k] = g; VX[k] = vx; VY[k] = vy;
 px[k * 4] = r * 255; px[k * 4 + 1] = g * 255; px[k * 4 + 2] = 128 + vx * 127; px[k * 4 + 3] = 128 + vy * 127; if (r > mx) mx = r; if (g > mx) mx = g;
 }
+var nowP = performance.now(), np_ = 0; PRA.fill(0);
+for (var pi = prints.length - 1; pi >= 0; pi--) if (nowP - prints[pi].t >= PHOLD + PFADE) prints.splice(pi, 1);
+for (var pj = 0; pj < prints.length; pj++) {
+var pr = prints[pj], age = nowP - pr.t, press = Math.min(1, age / 130), fd = age < PHOLD ? 1 : Math.max(0, 1 - (age - PHOLD) / PFADE), sm = press * press * (3 - 2 * press) * fd * fd * (3 - 2 * fd);
+PRA[np_ * 4] = pr.x; PRA[np_ * 4 + 1] = pr.y; PRA[np_ * 4 + 2] = pr.a; PRA[np_ * 4 + 3] = sm; np_++;
+}
+if (!prLoc) prLoc = A.u('uPr[0]');
+A.gl.uniform4fv(prLoc, PRA); A.gl.uniform3f(A.u('uPm'), PRR, np_ ? 1 : 0, PK);
 A.gl.uniform3f(A.u('uK'), (picOK && car && !car.hasAttribute('mask')) ? 1 : 0, PUSH, DRAG);      /* no warping until the map has finished drawing itself */
 draw(A); if (B && (ml + mr + mt + mb)) draw(B);
-if (mx < 0.004) { running = false; clearAll(); return; }           /* flat: stop drawing until the mouse stirs the sand again */
+if (mx < 0.004 && !prints.length) { running = false; clearAll(); return; }           /* flat: stop drawing until the mouse stirs the sand again */
 requestAnimationFrame(frame);
 }
 function wake() { if (!running && vis && !document.hidden) { running = true; lastT = performance.now(); requestAnimationFrame(frame); } }
+function trail(x, y) {                                                          /* horseshoe prints along the mouse path inside the map: a stride apart, left and right of the path in turn, toes pointing the way it is going */
+var added = false;
+if (lastP) {
+var dx = x - lastP.x, dy = y - lastP.y, sg = Math.hypot(dx, dy);
+if (sg > 0.01) {
+pdx = pdx * 0.72 + dx / sg * 0.28; pdy = pdy * 0.72 + dy / sg * 0.28; var nn = Math.hypot(pdx, pdy) || 1; pdx /= nn; pdy /= nn;
+pathAcc += sg;
+var STRIDE = 2.1 * PRR;
+while (pathAcc >= STRIDE) {
+pathAcc -= STRIDE; pside = -pside;
+if (prints.length >= PMAX) prints.shift();
+prints.push({ x: x - pdx * pathAcc - pdy * pside * 0.62 * PRR, y: y - pdy * pathAcc + pdx * pside * 0.62 * PRR, a: Math.atan2(pdy, pdx), t: performance.now() }); added = true;
+}
+}
+}
+lastP = { x: x, y: y }; return added;
+}
 window.addEventListener('pointermove', function (e) {
 if (e.pointerType !== 'mouse' || !vis) return;
 var r = root.getBoundingClientRect(); if (!r.width) return;                     /* measured fresh: the page scrolls, so a saved position goes stale */
 var x = (e.clientX - r.left) / cellX + ml, y = (e.clientY - r.top) / cellY + mt;
 if (x < 0 || y < 0 || x >= EW || y >= EH) { last = null; wasIn = false; carry = 0; return; }
 var inside = x >= ml && x < ml + HW && y >= mt && y < mt + HH, stirred = false;
-if (inside) carry = CARRY;
+if (inside) { carry = CARRY; if (trail(e.clientX - r.left, e.clientY - r.top)) stirred = true; } else { lastP = null; pathAcc = 0; }
 if (last) {
 var dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(dist / 2.6)), sp = Math.min(1, dist / 7), ux = dist ? dx / dist * sp : 0, uy = dist ? dy / dist * sp : 0;
 if (!inside) carry -= dist;                                                    /* out on the page: the sand the mouse brought out with it runs out after a while, so merely hovering near the map stirs nothing */
@@ -2502,10 +2550,10 @@ if (wasIn && !inside && (ml + mr + mt + mb)) { burst(x, y, dx, dy); stirred = tr
 } else if (inside) { stamp(x, y, 0.3, 1, 0, 0); stirred = true; }
 wasIn = inside; last = { x: x, y: y }; if (stirred) wake();
 }, { passive: true });
-document.addEventListener('pointerleave', function () { last = null; wasIn = false; carry = 0; });
-window.addEventListener('blur', function () { last = null; wasIn = false; carry = 0; });
-new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (!vis) { running = false; last = null; wasIn = false; clearAll(); } }, { threshold: 0.05 }).observe(root);
-window.__sandsoil = { active: function () { return running; }, peak: function () { var mm = 0; for (var k = 0; k < R.length; k++) if (R[k] > mm) mm = R[k]; return mm; }, margin: function () { return [ml, mr, mt, mb]; }, picture: function () { return picOK; } };
+document.addEventListener('pointerleave', function () { last = null; wasIn = false; carry = 0; lastP = null; pathAcc = 0; });
+window.addEventListener('blur', function () { last = null; wasIn = false; carry = 0; lastP = null; pathAcc = 0; });
+new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (!vis) { running = false; last = null; wasIn = false; prints.length = 0; lastP = null; clearAll(); } }, { threshold: 0.05 }).observe(root);
+window.__sandsoil = { prints: function () { return prints.length; }, active: function () { return running; }, peak: function () { var mm = 0; for (var k = 0; k < R.length; k++) if (R[k] > mm) mm = R[k]; return mm; }, margin: function () { return [ml, mr, mt, mb]; }, picture: function () { return picOK; } };
 }
 /* the sand border: the built-in small copy shows at once; the sharper file is swapped in when the map is near */
 function initSandFrame() {
@@ -2518,6 +2566,65 @@ var url = 'sand-frame-' + w + '.webp';
 function load() { var im = new Image(); im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { fr.src = url; }); }; im.src = url; }
 if (!window.IntersectionObserver) { load(); return; }
 var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '1400px 0px' }); io.observe(root);
+}
+/* the cabin builds itself when it scrolls into view: the floor rises, the beam lowers, the wall goes up board by board, the half wall slides in row by row, the pole rises, the windows fill, the items drop into place one after another, the light settles, and last the numbered pins pop in. It cuts the two cabin pictures into pieces (the same pictures, only masked) and animates the pieces, then swaps the originals back in. Off for reduced motion. */
+function initCabinBuild() {
+var box = $('#cabinSvg');
+if (reduce || !box || !window.IntersectionObserver || !Element.prototype.animate) return;
+var kids = box.children, i0 = kids[0], l1 = kids[1], i2 = kids[2], l3 = kids[3];
+if (!i0 || !i2 || !l1 || !l3 || i0.tagName !== 'IMG' || i2.tagName !== 'IMG') return;
+var NS = 'http://www.w3.org/2000/svg', BOARDS = [[254.0, 21.0], [274.5, 21.9], [295.9, 21.9], [317.3, 21.6], [338.3, 28.0], [365.9, 25.6], [390.9, 22.3], [412.7, 26.9], [439.2, 23.1], [461.8, 25.8], [487.0, 26.0], [512.6, 24.4], [536.5, 26.4], [562.4, 4.1]], ROWS = [300.0, 320.1, 341.4, 362.2, 382.4, 402.7, 421.6, 440.2, 463.0, 483.8, 503.0, 528.0], TS = 0.78;
+box.classList.add('cb-wait');
+var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); try { build(); } catch (e) { console.error(e); finish([]); } } }, { threshold: 0.3 });
+io.observe(box);
+function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+function finish(anims, A, B) {
+anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+if (A) A.remove(); if (B) B.remove();
+box.classList.remove('cb-wait'); box.classList.remove('cb-run');
+}
+function build() {
+var A = el('svg', { 'class': 'ly cb', viewBox: '0 0 760 600', 'aria-hidden': 'true' }), B = el('svg', { 'class': 'ly cb', viewBox: '0 0 760 600', 'aria-hidden': 'true' });
+box.insertBefore(A, l1); box.insertBefore(B, l3);
+var dA = el('defs', {}, A);
+el('image', { id: 'cbI0', href: i0.src, width: 760, height: 600, preserveAspectRatio: 'none' }, dA); el('image', { id: 'cbI2', href: i2.src, width: 760, height: 600, preserveAspectRatio: 'none' }, dA);
+var n = 0, anims = [];
+function clip(rects) { var id = 'cbc' + (n++), c = el('clipPath', { id: id }, dA); rects.forEach(function (r) { el('rect', { x: r[0], y: r[1], width: r[2], height: r[3] }, c); }); return id; }
+function maskMinus(holes) { var id = 'cbm' + (n++), m = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 760, height: 600 }, dA); el('rect', { x: 0, y: 0, width: 760, height: 600, fill: '#fff' }, m); holes.forEach(function (r) { el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: '#000' }, m); }); return id; }
+function piece(host, img, how, id) { var g = el('g', {}, host), inner = el('g', how === 'mask' ? { mask: 'url(#' + id + ')' } : { 'clip-path': 'url(#' + id + ')' }, g); el('use', { href: '#' + img }, inner); return { g: g, inner: inner }; }
+function go(target, from, t, d, ease) { var kf = [{ opacity: 0, transform: 'translate(' + (from[0] || 0) + 'px,' + (from[1] || 0) + 'px)' }, { opacity: 1, transform: 'translate(0px,0px)' }]; var a = target.animate(kf, { duration: d * TS, delay: t * TS, easing: ease || 'cubic-bezier(.22,1,.36,1)', fill: 'both' }); anims.push(a); return a; }
+var OUT = 'cubic-bezier(.22,1,.36,1)', DROP = 'cubic-bezier(.3,1.3,.5,1)';
+/* ---- the back picture: shell, floor, beam, wall, half wall ---- */
+var WALL = [254, 94, 328, 386], HALF = [0, 292, 200, 236], CEIL = [0, 0, 760, 102], FLOOR = [0, 480, 760, 120];
+var shell = piece(A, 'cbI0', 'mask', maskMinus([WALL, HALF, CEIL, FLOOR])); go(shell.g, [0, 0], 0, 380, 'ease-out');
+go(piece(A, 'cbI0', 'clip', clip([FLOOR])).g, [0, 46], 120, 560, OUT);
+go(piece(A, 'cbI0', 'clip', clip([CEIL])).g, [0, -90], 260, 620, OUT);
+BOARDS.forEach(function (b, k) { go(piece(A, 'cbI0', 'clip', clip([[b[0], 94, b[1] + (k === BOARDS.length - 1 ? 16 : 0.6), 386]])).g, [0, -84], 560 + k * 42, 460, OUT); });
+for (var r = 0; r < ROWS.length - 1; r++) go(piece(A, 'cbI0', 'clip', clip([[0, ROWS[r], 200, ROWS[r + 1] - ROWS[r] + (r === ROWS.length - 2 ? 0 : 0.5)]])).g, [-150, 0], 980 + r * 48, 440, OUT);
+/* ---- the front picture ---- */
+var ITEMS = {
+frame: [298, 136, 130, 130], strip: [428, 100, 112, 26], camera: [258, 95, 38, 20], plate: [434, 144, 110, 35], passport: [442, 177, 38, 52], clip: [480, 177, 56, 65], fan: [263, 178, 36, 50],
+rack: [268, 314, 148, 102], bowl: [304, 414, 48, 44], bucket: [400, 464, 70, 60], lantern: [108, 90, 46, 82], saddle: [36, 260, 168, 184], bale: [566, 438, 196, 112]
+};
+var POLE = [[193, 57, 64, 443], [188, 498, 76, 18]], LWIN = [14, 90, 178, 212], RWIN = [570, 90, 190, 385];
+var allHoles = []; for (var k in ITEMS) allHoles.push(ITEMS[k]); allHoles = allHoles.concat(POLE, [LWIN, RWIN]);
+var pw = el('g', { 'clip-path': 'url(#' + clip(POLE) + ')' }, B), pp = el('g', {}, pw); el('use', { href: '#cbI2' }, pp);                   /* the pole rises inside its own window */
+anims.push(pp.animate([{ transform: 'translate(0px,470px)', opacity: 1 }, { transform: 'translate(0px,0px)', opacity: 1 }], { duration: 760 * TS, delay: 1500 * TS, easing: OUT, fill: 'both' }));
+go(piece(B, 'cbI2', 'mask', maskMinus([ITEMS.lantern, ITEMS.saddle].concat(POLE, [[0, 0, 760, 90], [0, 302, 760, 300], [192, 0, 570, 302]]))).g, [0, 0], 1900, 600, 'ease-out');   /* the left window's scenery */
+go(piece(B, 'cbI2', 'mask', maskMinus([ITEMS.bale, [0, 0, 570, 600], [0, 0, 760, 90], [0, 475, 760, 125]])).g, [70, 0], 2000, 620, OUT);                                       /* the right opening's scenery */
+var order = [['frame', 2300, [0, -40], DROP], ['strip', 2390, [0, -50], DROP], ['camera', 2470, [0, -40], DROP], ['plate', 2550, [0, -50], DROP], ['passport', 2640, [0, -50], DROP], ['clip', 2720, [0, -50], DROP], ['fan', 2800, [0, -30], DROP], ['rack', 2880, [-60, 0], OUT], ['bowl', 2970, [0, -50], DROP], ['bucket', 3050, [0, -70], DROP], ['lantern', 3130, [0, -70], DROP], ['saddle', 3230, [0, -110], DROP], ['bale', 3340, [0, -120], DROP]];
+order.forEach(function (o) { go(piece(B, 'cbI2', 'clip', clip([ITEMS[o[0]]])).g, o[2], o[1], 480, o[3]); });
+go(piece(B, 'cbI2', 'mask', maskMinus(allHoles)).g, [0, 0], 3200, 900, 'ease-in-out');                                                                                              /* the rest of the front picture (the soft light and shadows) settles last */
+/* ---- the pieces that are not pictures: the sky in the windows, the name on the plate, the camera light, the pins ---- */
+var sk = l1.querySelectorAll('rect'); [[0, 1850], [1, 1980], [2, 2300]].forEach(function (q) { if (sk[q[0]]) go(sk[q[0]], [0, 0], q[1], 620, 'ease-out'); });      /* the sky in each window arrives with that window's own scenery (the small one with its frame) */
+var ps = box.querySelector('#plateS'), rec = box.querySelector('#rec'); if (ps) go(ps, [0, -50], 2550, 480, DROP); if (rec) go(rec, [0, -40], 2470, 480, DROP);
+Array.prototype.forEach.call(l3.querySelectorAll('.cpin'), function (c, k) { anims.push(c.animate([{ opacity: 0, translate: '0 -16px' }, { opacity: 1, translate: '0 0' }], { duration: 480 * TS, delay: (3700 + k * 100) * TS, easing: DROP, fill: 'both' })); });
+box.classList.remove('cb-wait'); box.classList.add('cb-run');
+var total = (3700 + 9 * 100 + 480) * TS + 200;
+window.__cabinBuild = { anims: anims, total: total, done: false };
+var fin = function () { if (window.__cabinBuild.done) return; window.__cabinBuild.done = true; finish(anims, A, B); };
+setTimeout(fin, total + 400);
+}
 }
 /* pin sizes: the pictures are scaled to the page width, so their pins shrink with them; each set of pins is scaled so it stays between 28 and 36px across on screen */
 function initPinSizes() {
@@ -2826,7 +2933,7 @@ function initPrints() {
   window.addEventListener('scroll', schedule, { passive: true });
 }
 
-if (!window.THREE) { initViewer(); initRide(); lazyLattice(); initStitch(); initCabin(); initMap(); initMapDraw(); initSandDraw(); initSandFrame(); initSandWind(); initPinSizes(); initSandSoil(); try { initRanchShadow(); } catch (e) { console.error(e); } try { initRunner(); } catch (e) { console.error(e); } try { initMeadow(); } catch (e) { console.error(e); } return; }
+if (!window.THREE) { initViewer(); initRide(); lazyLattice(); initStitch(); initCabin(); initMap(); initMapDraw(); initSandDraw(); initSandFrame(); initSandWind(); initPinSizes(); initSandSoil(); initCabinBuild(); try { initRanchShadow(); } catch (e) { console.error(e); } try { initRunner(); } catch (e) { console.error(e); } try { initMeadow(); } catch (e) { console.error(e); } return; }
 var THREE = window.THREE;
 
 /* ======================= helpers ======================= */
