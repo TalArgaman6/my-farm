@@ -3106,7 +3106,7 @@ function initPrints() {
   window.addEventListener('scroll', schedule, { passive: true });
 }
 
-if (!window.THREE) { initViewer(); initRide(); lazyLattice(); initStitch(); initStitch('#stitchedCard', '#stitchCvCard', true); initCabin(); initMap(); initMapDraw(); initSandDraw(); initSandFrame(); initSandWind(); initPinSizes(); initSandSoil(); initCabinBuild(); try { initRanchShadow(); } catch (e) { console.error(e); } try { initRunner(); } catch (e) { console.error(e); } try { initMeadow(); } catch (e) { console.error(e); } try { initHeroLeg(); } catch (e) { console.error(e); } return; }
+if (!window.THREE) { initViewer(); initRide(); lazyLattice(); initStitch(); initStitch('#stitchedCard', '#stitchCvCard', true); initCabin(); initMap(); initMapDraw(); initSandDraw(); initSandFrame(); initSandWind(); initPinSizes(); initSandSoil(); initCabinBuild(); try { initRanchShadow(); } catch (e) { console.error(e); } try { initRunner(); } catch (e) { console.error(e); } try { initMeadow(); } catch (e) { console.error(e); } /* the hero horse leg is switched off for now: add try { initHeroLeg(); } catch (e) { console.error(e); } here to bring it back */ return; }
 var THREE = window.THREE;
 
 /* ======================= helpers ======================= */
@@ -4144,7 +4144,7 @@ initMap();
 initMapDraw();
 try { initRanchShadow(); } catch (e) { console.error(e); }
 try { initRunner(); } catch (e) { console.error(e); }
-try { initMeadow(); } catch (e) { console.error(e); } try { initHeroLeg(); } catch (e) { console.error(e); }
+try { initMeadow(); } catch (e) { console.error(e); } /* the hero horse leg is switched off for now: add try { initHeroLeg(); } catch (e) { console.error(e); } here to bring it back */
 })();
 
 /* an anemone at one stage of opening, s from 0 (a closed bud, seen from the side) to 1 (open, seen from above).
