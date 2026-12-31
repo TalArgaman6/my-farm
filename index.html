@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-tf="rl-friendly" data-hf="friendly">
+<html lang="en" data-tf="rl-slab" data-hf="slab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -47,8 +47,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300..700&display=swap">
 <style>
 :root{
   --paper:#f2f6f3; --ink:#2f4a3f; --ink-2:#2f4a3f; --title:#393e44; --line:#e1e8e5; --navy:#2f4a3f; --green:#2f4a3f;
@@ -900,14 +900,14 @@ html[data-tf^="rl-"] :is(h1,h2,h3,.hname,.fold-t),h1,h2,h3,.hname,.fold-t,.intro
   .cabin-side .timeline button span{line-height:1.3;margin-top:.22em;font-size:clamp(13px,2.64cqh,17px)}
 }
 
-/* fonts: the "Friendly farm" theme. Fraunces for the titles and the header, Nunito Sans for the text, labels and buttons; titles in normal case */
-html[data-tf="rl-friendly"]{--serif:"Fraunces",Georgia,serif;--text:"Nunito Sans","Helvetica Neue",Arial,sans-serif;--ui:"Nunito Sans","Helvetica Neue",Arial,sans-serif}
-html[data-tf="rl-friendly"] :is(h1,h2,h3,.hname,.fold-t){font-weight:600;text-transform:none;letter-spacing:0;font-style:normal}
-html[data-tf="rl-friendly"] .intro h1{letter-spacing:0}
-html[data-tf="rl-friendly"] .intro h1 em{text-transform:none}
-html[data-hf="friendly"] .hdr .brand b{font-family:"Fraunces",Georgia,serif;font-weight:600;letter-spacing:.1em;text-transform:none}
-html[data-hf="friendly"] .hdr .nav{font-family:"Fraunces",Georgia,serif;font-weight:500;letter-spacing:.16em;font-size:13px}
-html[data-hf="friendly"] .hdr .nav a.pill{font-family:inherit}
+/* fonts: the "Slab western" theme. Zilla Slab for the titles and the header (capitals, a little spaced), Work Sans for the text, labels and buttons */
+html[data-tf="rl-slab"]{--serif:"Zilla Slab",Georgia,serif;--text:"Work Sans","Helvetica Neue",Arial,sans-serif;--ui:"Work Sans","Helvetica Neue",Arial,sans-serif}
+html[data-tf="rl-slab"] :is(h1,h2,h3,.hname,.fold-t){font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-style:normal}
+html[data-tf="rl-slab"] .intro h1{letter-spacing:.022em}
+html[data-tf="rl-slab"] .intro h1 em{text-transform:uppercase}
+html[data-hf="slab"] .hdr .brand b{font-family:"Zilla Slab",Georgia,serif;font-weight:600;letter-spacing:.1em;text-transform:none}
+html[data-hf="slab"] .hdr .nav{font-family:"Zilla Slab",Georgia,serif;font-weight:500;letter-spacing:.16em;font-size:13px}
+html[data-hf="slab"] .hdr .nav a.pill{font-family:inherit}
 
 /* the water tower stands in the middle of the hero, behind the headline (the visible body of its drawing sits at 46% of its picture, so that point is put on the page's centre line) */
 .intro .tower{left:50%;right:auto;transform:translateX(-46%)}
